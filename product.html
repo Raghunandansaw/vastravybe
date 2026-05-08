@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Vastravybe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .product-page-container {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 50px;
+        }
+
+        /* Image Section */
+        .product-gallery {
+            display: flex;
+            gap: 20px;
+        }
+
+        .thumbnails {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .thumb {
+            width: 80px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition-fast);
+        }
+
+        .thumb.active, .thumb:hover {
+            border-color: var(--accent);
+        }
+
+        .main-image-container {
+            flex-grow: 1;
+            position: relative;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .main-image {
+            width: 100%;
+            height: 600px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Details Section */
+        .product-details h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .current-price {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        .discount-badge {
+            background: #ff4a4a;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .tax-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: -15px;
+            margin-bottom: 30px;
+        }
+
+        .size-selector {
+            margin-bottom: 30px;
+        }
+
+        .size-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .size-header label {
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .size-guide {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .size-btn {
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+
+        .size-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .size-btn.active {
+            background: var(--accent);
+            color: var(--bg-color);
+            border-color: var(--accent);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .btn-add-cart {
+            flex-grow: 2;
+            background: var(--accent);
+            color: var(--bg-color);
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .btn-wishlist {
+            flex-grow: 1;
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 1.2rem;
+        }
+
+        .product-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding-top: 30px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-item span {
+            font-weight: 600;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            padding: 40px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .size-chart {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .size-chart th, .size-chart td {
+            padding: 12px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        @media (max-width: 968px) {
+            .product-page-container {
+                grid-template-columns: 1fr;
+                margin-top: 80px;
+            }
+
+            .product-gallery {
+                flex-direction: column-reverse;
+            }
+
+            .thumbnails {
+                flex-direction: row;
+                justify-content: center;
+            }
+
+            .main-image {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body class="product-page">
+    <nav class="navbar">
+        <div class="logo">
+            <img src="images/logo.png" alt="Vastravybe Logo" id="nav-logo">
+            <span>VASTRAVYBE</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="wishlist.html" class="nav-icon" title="Wishlist">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </a></li>
+            <li><a href="cart.html" class="nav-icon" title="Bag">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                <span class="cart-badge" id="cart-count">0</span>
+            </a></li>
+            <li id="nav-login"><a href="login.html">Login</a></li>
+            <li id="nav-register"><a href="register.html" class="btn btn-outline">Register</a></li>
+            <li><button class="theme-toggle" onclick="toggleTheme(this)"></button></li>
+            <li id="user-info" class="user-info-group" style="display: none;">
+                <span id="user-name" class="user-greeting"></span>
+                <a href="#" id="logout-btn" class="logout-link">Logout</a>
+            </li>
+        </ul>
+        <div class="hamburger">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </nav>
+
+    <main class="product-page-container" id="product-container">
+        <!-- Content will be loaded dynamically -->
+        <div class="product-gallery">
+            <div class="thumbnails" id="product-thumbnails">
+                <!-- Thumbs -->
+            </div>
+            <div class="main-image-container">
+                <img src="" alt="" class="main-image" id="main-product-image">
+            </div>
+        </div>
+
+        <div class="product-details">
+            <h1 id="p-name">Loading...</h1>
+            <div class="price-container">
+                <span class="current-price" id="p-price">₹0</span>
+                <span class="original-price" id="p-mrp">₹0</span>
+                <span class="discount-badge" id="p-discount">0% OFF</span>
+            </div>
+            <p class="tax-info">Inclusive of all taxes</p>
+
+            <div class="size-selector">
+                <div class="size-header">
+                    <label>Select Size</label>
+                    <span class="size-guide">Size Guide</span>
+                </div>
+                <div class="size-options">
+                    <button class="size-btn">S</button>
+                    <button class="size-btn active">M</button>
+                    <button class="size-btn">L</button>
+                    <button class="size-btn">XL</button>
+                    <button class="size-btn">2XL</button>
+                </div>
+            </div>
+
+            <div class="action-btns">
+                <button class="btn btn-add-cart" onclick="addToBag()">ADD TO BAG</button>
+                <button class="btn btn-wishlist" onclick="addToWishlist()">WISHLIST</button>
+            </div>
+
+            <div class="product-description">
+                <label style="display: block; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px; font-weight: 800; letter-spacing: 1px;">Product Description</label>
+                <p id="p-desc" style="line-height: 1.6; margin-bottom: 30px; color: var(--text-secondary);"></p>
+            </div>
+
+            <div class="product-info-grid" id="specs-grid">
+                <!-- Specs rendered by app.js -->
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Vastravybe. All rights reserved.</p>
+    </footer>
+
+    <!-- Size Guide Modal -->
+    <div id="size-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Size Guide (T-Shirts)</h2>
+            <p>All measurements are in inches.</p>
+            <table class="size-chart">
+                <thead>
+                    <tr>
+                        <th>Size</th>
+                        <th>Chest</th>
+                        <th>Length</th>
+                        <th>Shoulder</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>S</td><td>38</td><td>27</td><td>17.5</td></tr>
+                    <tr><td>M</td><td>40</td><td>28</td><td>18.5</td></tr>
+                    <tr><td>L</td><td>42</td><td>29</td><td>19.5</td></tr>
+                    <tr><td>XL</td><td>44</td><td>30</td><td>20.5</td></tr>
+                    <tr><td>2XL</td><td>46</td><td>31</td><td>21.5</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: var(--text-secondary);">*Oversized fit: We recommend taking your usual size for the intended loose fit.</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module" src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Inline logic for product page specific rendering
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            
+            // This is a bridge to the products data in app.js
+            // In a real app, you'd fetch from an API or shared state
+            // For now, I'll define the products here too or find a way to access them
+            if (productId) {
+                // Wait for app.js products or just use the logic from app.js
+                // I'll add a helper to app.js to handle this properly
+            }
+        });
+    </script>
+</body>
+</html>

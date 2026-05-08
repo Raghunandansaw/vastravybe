@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Bag - Vastravybe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .cart-container {
+            max-width: 900px;
+            margin: 120px auto 50px;
+            padding: 0 20px;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            background: var(--glass-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .cart-item img {
+            width: 120px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+        }
+
+        .cart-item-details h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-meta {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            transition: all var(--transition-fast);
+        }
+
+        .qty-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--bg-color);
+        }
+
+        .qty-val {
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .remove-btn {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: transparent;
+            border: none;
+            color: #ff4a4a;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .cart-summary {
+            margin-top: 40px;
+            padding: 30px;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            text-align: right;
+        }
+
+        .total-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .coupon-section {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .coupon-input {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 10px 15px;
+            border-radius: 8px;
+            width: 200px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .summary-row.total {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--glass-border);
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .discount-text {
+            color: #4CAF50;
+        }
+
+        .coupon-error {
+            color: #ff4a4a;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            display: none;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        /* Savings Modal */
+        .savings-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .savings-content {
+            background: #1a1a1a;
+            border: 2px solid #4CAF50;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.3);
+            animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .close-savings {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-savings:hover {
+            color: white;
+        }
+
+        .savings-icon-css {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .savings-text {
+            color: #4CAF50;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .savings-subtext {
+            color: white;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .empty-cart p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="images/logo.png" alt="Vastravybe Logo" id="nav-logo">
+            <span>VASTRAVYBE</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="wishlist.html" class="nav-icon" title="Wishlist">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </a></li>
+            <li><a href="cart.html" class="nav-icon active" title="Bag">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                <span class="cart-badge" id="cart-count">0</span>
+            </a></li>
+            <li><button class="theme-toggle" onclick="toggleTheme(this)"></button></li>
+        </ul>
+    </nav>
+
+    <main class="cart-container">
+        <div class="cart-header">
+            <h1>Your Bag</h1>
+            <span id="item-count">0 Items</span>
+        </div>
+
+        <div id="cart-content">
+            <!-- Dynamic Content -->
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Vastravybe. All rights reserved.</p>
+    </footer>
+
+    <!-- Savings Celebration Modal -->
+    <div id="savings-overlay" class="savings-overlay">
+        <div class="savings-content">
+            <span class="close-savings" onclick="closeSavingsModal()">&times;</span>
+            <span class="savings-icon-css">🎉</span>
+            <div class="savings-text" id="savings-amount">₹0</div>
+            <div class="savings-subtext">Discount Applied!</div>
+            <button class="btn btn-primary" onclick="closeSavingsModal()" style="margin-top: 30px; width: 100%;">AWESOME!</button>
+        </div>
+    </div>
+
+    <script type="module" src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCart();
+        });
+
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const container = document.getElementById('cart-content');
+            const countSpan = document.getElementById('item-count');
+            
+            // Calculate total unique items vs total quantity
+            const totalQty = cart.reduce((acc, item) => acc + (item.quantity || 1), 0);
+            countSpan.innerText = `${totalQty} Items`;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <p>Your bag is currently empty.</p>
+                        <a href="index.html" class="btn btn-primary">Start Shopping</a>
+                    </div>
+                `;
+                return;
+            }
+
+            let totalMrp = 0;
+            let totalSellingPrice = 0;
+
+            container.innerHTML = '<div class="cart-items" id="cart-items-list"></div>';
+            const list = document.getElementById('cart-items-list');
+
+            cart.forEach((item, index) => {
+                const product = PRODUCTS.find(p => p.id == item.id);
+                if (product) {
+                    const itemQty = item.quantity || 1;
+                    const itemMrpTotal = product.mrp * itemQty;
+                    const itemPriceTotal = product.price * itemQty;
+                    
+                    totalMrp += itemMrpTotal;
+                    totalSellingPrice += itemPriceTotal;
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'cart-item';
+                    itemDiv.innerHTML = `
+                        <img src="images/${product.folder}/${product.images[0]}" alt="${product.name}" 
+                             style="cursor: pointer;" onclick="window.location.href='product.html?id=${product.id}&size=${item.size}'">
+                        <div class="cart-item-details">
+                            <h3 style="cursor: pointer;" onclick="window.location.href='product.html?id=${product.id}&size=${item.size}'">${product.name}</h3>
+                            <p class="cart-item-meta">Size: ${item.size}</p>
+                            <p class="product-price">
+                                <span style="font-weight: 800; font-size: 1.2rem;">₹${product.price}</span> 
+                                <span style="text-decoration: line-through; color: var(--text-secondary); font-size: 0.9rem; margin: 0 8px;">₹${product.mrp}</span>
+                                <span style="color: #ff4a4a; font-size: 0.85rem; font-weight: 800;">(${product.discount}% OFF)</span>
+                            </p>
+                            
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                                <span class="qty-val">${itemQty}</span>
+                                <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                            </div>
+                            <p style="margin-top: 15px; font-size: 1.1rem;">Item Total: <span style="font-weight: 800;">₹${itemPriceTotal}</span></p>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart(${index})">REMOVE</button>
+                    `;
+                    list.appendChild(itemDiv);
+                }
+            });
+
+            const summary = document.createElement('div');
+            summary.className = 'cart-summary';
+            
+            const appliedCoupon = JSON.parse(sessionStorage.getItem('appliedCoupon'));
+            let couponDiscount = 0;
+            if (appliedCoupon) {
+                if (appliedCoupon.type === 'percentage') {
+                    couponDiscount = (totalSellingPrice * appliedCoupon.value) / 100;
+                } else if (appliedCoupon.type === 'flat') {
+                    couponDiscount = appliedCoupon.value;
+                }
+            }
+
+            const bagDiscount = totalMrp - totalSellingPrice;
+            const finalTotal = totalSellingPrice - couponDiscount;
+
+            summary.innerHTML = `
+                <h2 style="text-align: left; margin-bottom: 20px;">Price Details</h2>
+                
+                <div class="summary-row">
+                    <span>Total MRP (Subtotal)</span>
+                    <span>₹${totalMrp}</span>
+                </div>
+                <div class="summary-row discount-text">
+                    <span>Bag Discount</span>
+                    <span>- ₹${bagDiscount}</span>
+                </div>
+                ${appliedCoupon ? `
+                <div class="summary-row discount-text" style="background: rgba(76, 175, 80, 0.1); padding: 10px; border-radius: 8px; margin-bottom: 20px;">
+                    <div>
+                        <span style="display: block; font-size: 0.8rem; opacity: 0.8;">Coupon Applied</span>
+                        <span style="font-weight: 800;">${appliedCoupon.code}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="display: block; font-weight: 800;">- ₹${Math.round(couponDiscount)}</span>
+                        <span style="font-size: 0.75rem; cursor: pointer; text-decoration: underline; color: #ff4a4a;" onclick="removeCoupon()">Remove</span>
+                    </div>
+                </div>` : ''}
+                
+                <div class="summary-row total">
+                    <span>Grand Total</span>
+                    <span>₹${Math.round(finalTotal)}</span>
+                </div>
+                
+                <div class="coupon-section" style="margin-top: 30px;">
+                    <div>
+                        <input type="text" id="coupon-code" class="coupon-input" placeholder="Enter Coupon Code" value="${appliedCoupon ? appliedCoupon.code : ''}">
+                        <div id="coupon-error-msg" class="coupon-error"></div>
+                    </div>
+                    <button class="btn btn-outline" onclick="applyCoupon()" style="padding: 10px 20px; align-self: flex-start;">APPLY</button>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; max-width: 300px; margin-top: 30px;">PLACE ORDER</button>
+            `;
+            container.appendChild(summary);
+        }
+
+        window.removeFromCart = function(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            if (typeof updateCartCount === 'function') updateCartCount();
+        };
+
+        const COUPONS = {
+            'FIRSTORDER': { type: 'flat', value: 200, minOrder: 1000 },
+            'EXTRA10': { type: 'percentage', value: 10, minOrder: 0 },
+            'EXTRA20': { type: 'percentage', value: 20, minOrder: 2000 }
+        };
+
+        window.applyCoupon = async function() {
+            const codeInput = document.getElementById('coupon-code');
+            const errorArea = document.getElementById('coupon-error-msg');
+            const code = codeInput.value.toUpperCase();
+            
+            // Reset error
+            errorArea.style.display = 'none';
+            errorArea.innerText = '';
+
+            if (!code) {
+                showCouponError("Please enter a coupon code.");
+                return;
+            }
+
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let total = 0;
+            cart.forEach(item => {
+                const product = PRODUCTS.find(p => p.id == item.id);
+                if (product) total += product.price * (item.quantity || 1);
+            });
+
+            const coupon = COUPONS[code];
+            if (coupon) {
+                // Special check for FIRSTORDER
+                if (code === 'FIRSTORDER') {
+                    const profile = await window.getUserProfile();
+                    if (!profile) {
+                        showCouponError("Login required for FIRSTORDER coupon.");
+                        return;
+                    }
+                    const orderCount = profile.orderCount || 0;
+                    if (orderCount > 0) {
+                        showCouponError("Valid only for your first purchase.");
+                        sessionStorage.removeItem('appliedCoupon');
+                        renderCart();
+                        return;
+                    }
+                }
+
+                if (total >= coupon.minOrder) {
+                    // Calculate savings for animation
+                    let savings = 0;
+                    if (coupon.type === 'percentage') {
+                        savings = (total * coupon.value) / 100;
+                    } else {
+                        savings = coupon.value;
+                    }
+
+                    // Show Modal
+                    const overlay = document.getElementById('savings-overlay');
+                    const amountText = document.getElementById('savings-amount');
+                    amountText.innerText = `₹${Math.round(savings)}`;
+                    overlay.style.display = 'flex';
+
+                    // Save data immediately
+                    sessionStorage.setItem('appliedCoupon', JSON.stringify({ ...coupon, code }));
+
+                } else {
+                    showCouponError(`Add ₹${coupon.minOrder - total} more to apply this.`);
+                }
+            } else {
+                showCouponError("Invalid code. Please check again.");
+                sessionStorage.removeItem('appliedCoupon');
+                renderCart();
+            }
+        };
+
+        window.closeSavingsModal = function() {
+            document.getElementById('savings-overlay').style.display = 'none';
+            renderCart();
+        };
+
+        function showCouponError(msg) {
+            const errorArea = document.getElementById('coupon-error-msg');
+            errorArea.innerText = msg;
+            errorArea.style.display = 'block';
+        }
+
+        window.removeCoupon = function() {
+            sessionStorage.removeItem('appliedCoupon');
+            renderCart();
+        };
+
+        window.updateQuantity = function(index, delta) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart[index]) {
+                const currentQty = cart[index].quantity || 1;
+                const newQty = currentQty + delta;
+                
+                if (newQty > 0) {
+                    cart[index].quantity = newQty;
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    renderCart();
+                    if (typeof updateCartCount === 'function') updateCartCount();
+                } else if (newQty === 0) {
+                    // Optionally remove if it reaches 0
+                    if (confirm("Remove this item from your bag?")) {
+                        removeFromCart(index);
+                    }
+                }
+            }
+        };
+    </script>
+</body>
+</html>

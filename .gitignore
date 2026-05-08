@@ -1,0 +1,6 @@
+# Ignore sensitive configuration files
+js/config.js
+
+# Ignore macOS metadata files
+.DS_Store
+._*

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Vastravybe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body class="auth-page">
+    <div class="auth-container fade-in-up">
+        <div class="top-actions">
+            <a href="index.html" class="back-link">← Back to Home</a>
+            <button class="theme-toggle" onclick="toggleTheme(this)"></button>
+        </div>
+        <div class="auth-box glassmorphism">
+            <h2>Join the Vybe</h2>
+            <p class="subtitle">Create your Vastravybe account</p>
+            
+            <form id="register-form" class="auth-form" onsubmit="return false;">
+                <div class="input-group">
+                    <input type="text" id="fname" required placeholder=" ">
+                    <label for="fname">First Name</label>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="lname" required placeholder=" ">
+                    <label for="lname">Last Name</label>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="email" required placeholder=" ">
+                    <label for="email">Email Address</label>
+                </div>
+                <div class="input-group">
+                    <input type="tel" id="mobile" required placeholder=" ">
+                    <label for="mobile">Mobile No</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" required placeholder=" ">
+                    <label for="password">Password</label>
+                    <span class="toggle-password" onclick="togglePassword('password', this)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="confirm-password" required placeholder=" ">
+                    <label for="confirm-password">Confirm Password</label>
+                    <span class="toggle-password" onclick="togglePassword('confirm-password', this)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100" id="btn-register">Send OTP</button>
+                <p class="auth-switch">Already have an account? <a href="login.html">Login</a></p>
+            </form>
+
+            <form id="otp-form" class="auth-form" style="display: none;" onsubmit="return false;">
+                <p>We've sent a 6-digit OTP to your email.</p>
+                <div class="input-group">
+                    <input type="text" id="otp-input" required placeholder=" " maxlength="6">
+                    <label for="otp-input">Enter OTP</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100" id="btn-verify">Verify & Register</button>
+                <p class="auth-switch"><a href="#" id="resend-otp">Resend OTP</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module" src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
